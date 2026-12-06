@@ -50,6 +50,35 @@ pnpm build
 
 Then open [http://localhost:4000](http://localhost:4000) and you'll see the site!
 
+## Nix
+
+There's a flake in the repo, so you don't need Node/pnpm installed system-wide.
+
+```bash
+# Enter the dev shell (node + pnpm, pinned to the versions this repo expects)
+nix develop
+
+# ...then, as usual
+pnpm install
+pnpm dev
+
+# Build the static site into the Nix store
+nix build .#grotto
+
+# Serve the built site on http://localhost:4000
+nix run .
+```
+
+If you use [direnv](https://direnv.net), `direnv allow` will drop you into the dev shell automatically.
+
+The build is fully hermetic: npm dependencies are pinned via `pnpm-lock.yaml`
+(`fetchPnpmDeps`) and the Google Fonts pulled in by `next/font/google` are
+fetched up front and injected into the build, so `nix build` never needs
+network access.
+
+`nix fmt` runs the Biome version pinned by this repo (1.9.4) — the same thing
+as `pnpm format`.
+
 ## Writing Blog Posts
 
 Blog posts live in `public/content/{slug}/main.mdx`. Each post folder contains:
