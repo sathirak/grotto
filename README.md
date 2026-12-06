@@ -1,4 +1,4 @@
-# Grotto
+# Sathira's Grotto
 
 Now then, this is my personal blog where I write about life, engineering, and whatever technical rabbit holes I fall into. Built with Next.js 16 because I'm all about that static site life (with dynamic flair when needed, of course).
 
@@ -26,6 +26,7 @@ I'm using a module-based architecture that keeps things organized:
 ```
 modules/
 ├── bio/        # About me page
+├── creator/    # Local writing UI (only served in creator mode)
 ├── devlog/     # Blog post components
 ├── home/       # Homepage stuff
 ├── layout/     # Global layout components
@@ -69,8 +70,6 @@ nix build .#grotto
 nix run .
 ```
 
-If you use [direnv](https://direnv.net), `direnv allow` will drop you into the dev shell automatically.
-
 The build is fully hermetic: npm dependencies are pinned via `pnpm-lock.yaml`
 (`fetchPnpmDeps`) and the Google Fonts pulled in by `next/font/google` are
 fetched up front and injected into the build, so `nix build` never needs
@@ -83,10 +82,42 @@ as `pnpm format`.
 
 Blog posts live in `public/content/{slug}/main.mdx`. Each post folder contains:
 
-- `main.mdx` - The post content with frontmatter metadata
-- Any images/assets referenced in the post
+- `main.mdx` - The post content with metadata
+- `assets/` - Any images referenced in the post
 
-The blog post parser automatically discovers and sorts posts by date. Just drop a new folder in `public/content/` and you're good to go!
+```mdx
+export const metadata = {
+    title: "My post",
+    description: "One line summary",
+    date: "2026-03-01",
+    published: false, // optional: hidden from the site and the build
+    order: 3,         // optional: manual list order (lower comes first)
+};
+```
+
+The blog post parser automatically discovers posts. Without an explicit
+`order`, posts are sorted by date (newest first).
+
+## Creator (local writing UI)
+
+Instead of hand-editing files, you can run the built site with the creator flag:
+
+```bash
+nix run . -- --creator
+# open http://localhost:4000/creator
+```
+
+The creator area is organized in sections:
+
+- **Posts** — overview counts, filtering, publishing/unpublishing, reordering
+  and deleting posts.
+- **New article / Editor** — a rich text editor with a live MDX preview that
+  renders the real site components (or raw MDX for full control), and
+  drag & drop image uploads into `public/content/{slug}/assets/`.
+
+Everything is written straight into `public/content/` of the checkout you run
+the command from. Without `--creator`, `/creator` and its API return 404; the
+GitHub Pages deployment strips the creator UI from the export entirely.
 
 ## Design System
 
@@ -97,6 +128,8 @@ I spent way too much time perfecting the gradient system, so let me tell you abo
 - **Exception**: The Abstract component uses emerald → amber → orange (intentionally different!)
 
 All colors are defined as Tailwind tokens (`brand-primary`, `brand-secondary`, `brand-tertiary`) so they're consistent everywhere. No hardcoded hex values floating around—I learned that lesson the hard way.
+
+Surfaces and text use semantic tokens (`canvas`, `parchment`, `surface`, `ink`, `hairline`) backed by CSS variables, so the site follows your OS light/dark preference automatically. The layout language follows Apple's design system (17px body, tight display tracking, pill actions, hairline dividers, a single shadow reserved for imagery) while keeping the Grotto brand colors.
 
 See the full color system and usage patterns in [STYLEGUIDE.md](./STYLEGUIDE.md).
 

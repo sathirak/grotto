@@ -1,8 +1,7 @@
 "use client";
 
 import { ContentHeader } from "@/modules/devlog/components/ContentHeader";
-import { ScrollGuide } from '@/modules/devlog/components/ScrollGuide';
-import { redHatText } from "@/modules/layout/fonts";
+import { ScrollGuide } from "@/modules/devlog/components/ScrollGuide";
 
 interface Props {
 	children: React.ReactNode;
@@ -14,7 +13,7 @@ interface Props {
 
 export const Devlog = (props: Props) => {
 	return (
-		<main className={"flex flex-col items-center relative"}>
+		<main className="relative flex flex-col items-center">
 			<ScrollGuide />
 			<ContentHeader
 				slug={props.slug}
@@ -22,9 +21,7 @@ export const Devlog = (props: Props) => {
 				description={props.description}
 				readingTimeMinutes={props.readingTimeMinutes}
 			/>
-			<section
-				className={`w-full max-w-3xl px-6 sm:px-8 lg:px-10 my-8 text-base sm:text-lg leading-relaxed ${redHatText.className}`}
-			>
+			<section className="my-10 w-full max-w-3xl px-6 text-body text-ink sm:px-8 lg:px-10">
 				{props.children}
 			</section>
 		</main>

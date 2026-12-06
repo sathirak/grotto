@@ -1,7 +1,6 @@
 "use client";
-import { ClipboardCheckIcon } from "@/modules/icons/ClipboardCheck";
-import { ClipboardIcon } from "@/modules/icons/Clipboard";
-import { useState, useEffect } from "react";
+import { Check, Copy } from "lucide-react";
+import { useEffect, useState } from "react";
 import type { BundledLanguage } from "shiki";
 import { codeToHtml } from "shiki";
 
@@ -18,7 +17,7 @@ export const Code = (props: Props) => {
 	useEffect(() => {
 		codeToHtml(props.code, {
 			lang: props.lang,
-			theme: "catppuccin-latte",
+			themes: { light: "catppuccin-latte", dark: "catppuccin-mocha" },
 			defaultColor: false,
 		}).then((html) => setHighlighted(html));
 	}, [props.code, props.lang]);
@@ -31,25 +30,27 @@ export const Code = (props: Props) => {
 
 	return (
 		<article>
-			<div className="relative text-sm border block p-4 my-4 rounded-md">
-				<div className="flex justify-between items-center pb-4">
-					<h6>{props.file?.trim()}</h6>
+			<div className="my-6 rounded-tile border border-hairline text-sm">
+				<div className="flex items-center justify-between border-b border-hairline px-4 py-2.5">
+					<h6 className="font-mono text-fine-print text-ink-muted">
+						{props.file?.trim()}
+					</h6>
 					<button
 						type="button"
 						onClick={setClipboardContent}
-						className="p-1 hover:bg-gray-100 rounded-md"
+						className="rounded-utility p-1.5 text-ink-muted transition-colors hover:bg-parchment hover:text-ink"
 						title="Copy to clipboard"
 					>
 						{copied ? (
-							<ClipboardCheckIcon className="size-4 hover:scale-125 text-lime-500 transition-transform" />
+							<Check className="size-4 text-emerald-500" />
 						) : (
-							<ClipboardIcon className="size-4 hover:scale-125 transition-transform" />
+							<Copy className="size-4" />
 						)}
 					</button>
 				</div>
-				<div>
+				<div className="overflow-x-auto p-4">
 					<code
-						// biome-ignore lint/security/noDangerouslySetInnerHtml: <explanation>
+						// biome-ignore lint/security/noDangerouslySetInnerHtml: shiki output is trusted
 						dangerouslySetInnerHTML={{ __html: highlighted }}
 					/>
 				</div>

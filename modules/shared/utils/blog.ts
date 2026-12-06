@@ -9,8 +9,20 @@ import path from "path";
 export interface BlogPost {
 	slug: string;
 	title: string;
+	description: string;
 	date: Date;
 	readingTimeMinutes: number;
+	published: boolean;
+	order?: number;
+}
+
+interface ParsedMetadata {
+	title?: string;
+	description?: string;
+	date?: string;
+	published?: boolean;
+	order?: number;
+	[key: string]: unknown;
 }
 
 /**
@@ -23,10 +35,33 @@ function calculateReadingTime(content: string): number {
 }
 
 /**
- * Get all published blog slugs sorted by date (newest first)
- * Reads metadata from MDX files in public/content/{slug}/main.mdx
+ * Extract the `export const metadata = { ... }` object from an MDX file.
+ * Returns null when the post has no metadata block.
  */
-export async function getPublishedSlugs(): Promise<string[]> {
+function parseMetadata(content: string): ParsedMetadata | null {
+	const metadataMatch = content.match(/export const metadata = ({[\s\S]*?});/);
+	if (!metadataMatch) return null;
+
+	// Use Function constructor to safely evaluate the object literal
+	return new Function(`return ${metadataMatch[1]}`)() as ParsedMetadata;
+}
+
+/**
+ * Posts with an explicit `order` come first (ascending); everything else is
+ * sorted by date, newest first.
+ */
+function comparePosts(a: BlogPost, b: BlogPost): number {
+	if (a.order != null && b.order != null) return a.order - b.order;
+	if (a.order != null) return -1;
+	if (b.order != null) return 1;
+	return b.date.getTime() - a.date.getTime();
+}
+
+/**
+ * Read every post in public/content/{slug}/main.mdx, including unpublished
+ * ones. Shared by the published-only helpers below and by the creator tooling.
+ */
+export function readAllPosts(): BlogPost[] {
 	const contentDir = path.join(process.cwd(), "public/content");
 
 	try {
@@ -37,50 +72,35 @@ export async function getPublishedSlugs(): Promise<string[]> {
 			if (!folder.isDirectory()) continue;
 
 			const mdxPath = path.join(contentDir, folder.name, "main.mdx");
-
-			// Check if main.mdx exists
 			if (!fs.existsSync(mdxPath)) continue;
 
 			try {
-				// Read the MDX file as text to extract metadata
 				const content = fs.readFileSync(mdxPath, "utf-8");
+				const metadata = parseMetadata(content);
+				if (!metadata) continue;
 
-				// Extract metadata from export statement
-				// Matches: export const metadata = { ... }
-				const metadataMatch = content.match(
-					/export const metadata = ({[\s\S]*?});/,
-				);
+				// Get file modification time as fallback
+				const stats = fs.statSync(mdxPath);
+				const date = metadata.date
+					? new Date(metadata.date)
+					: new Date(stats.mtime);
 
-				if (metadataMatch) {
-					// Parse the metadata object
-					const metadataStr = metadataMatch[1];
-					// Use Function constructor to safely evaluate the object literal
-					const metadata = new Function(`return ${metadataStr}`)();
-
-					// Get file modification time as fallback
-					const stats = fs.statSync(mdxPath);
-					const date = metadata.date
-						? new Date(metadata.date)
-						: new Date(stats.mtime);
-
-					const readingTimeMinutes = calculateReadingTime(content);
-
-					posts.push({
-						slug: folder.name,
-						title: metadata.title || folder.name,
-						date,
-						readingTimeMinutes,
-					});
-				}
+				posts.push({
+					slug: folder.name,
+					title: metadata.title || folder.name,
+					description: metadata.description || "",
+					date,
+					readingTimeMinutes: calculateReadingTime(content),
+					published: metadata.published !== false,
+					order:
+						typeof metadata.order === "number" ? metadata.order : undefined,
+				});
 			} catch (error) {
 				console.warn(`Error parsing metadata for ${folder.name}:`, error);
 			}
 		}
 
-		// Sort by date descending (newest first)
-		return posts
-			.sort((a, b) => b.date.getTime() - a.date.getTime())
-			.map((p) => p.slug);
+		return posts.sort(comparePosts);
 	} catch (error) {
 		console.error("Error reading blog posts:", error);
 		return [];
@@ -88,55 +108,17 @@ export async function getPublishedSlugs(): Promise<string[]> {
 }
 
 /**
- * Get all blog posts with metadata
+ * Get all published blog slugs, in display order.
+ */
+export async function getPublishedSlugs(): Promise<string[]> {
+	return readAllPosts()
+		.filter((post) => post.published)
+		.map((post) => post.slug);
+}
+
+/**
+ * Get all published blog posts with metadata.
  */
 export async function getAllBlogPosts(): Promise<BlogPost[]> {
-	const contentDir = path.join(process.cwd(), "public/content");
-
-	try {
-		const folders = fs.readdirSync(contentDir, { withFileTypes: true });
-		const posts: BlogPost[] = [];
-
-		for (const folder of folders) {
-			if (!folder.isDirectory()) continue;
-
-			const mdxPath = path.join(contentDir, folder.name, "main.mdx");
-
-			if (!fs.existsSync(mdxPath)) continue;
-
-			try {
-				const content = fs.readFileSync(mdxPath, "utf-8");
-				const metadataMatch = content.match(
-					/export const metadata = ({[\s\S]*?});/,
-				);
-
-				if (metadataMatch) {
-					const metadataStr = metadataMatch[1];
-					const metadata = new Function(`return ${metadataStr}`)();
-
-					const stats = fs.statSync(mdxPath);
-					const date = metadata.date
-						? new Date(metadata.date)
-						: new Date(stats.mtime);
-
-					const readingTimeMinutes = calculateReadingTime(content);
-
-					posts.push({
-						slug: folder.name,
-						title: metadata.title || folder.name,
-						date,
-						readingTimeMinutes,
-					});
-				}
-			} catch (error) {
-				console.warn(`Error parsing metadata for ${folder.name}:`, error);
-			}
-		}
-
-		// Sort by date descending (newest first)
-		return posts.sort((a, b) => b.date.getTime() - a.date.getTime());
-	} catch (error) {
-		console.error("Error reading blog posts:", error);
-		return [];
-	}
+	return readAllPosts().filter((post) => post.published);
 }

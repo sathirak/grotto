@@ -1,5 +1,5 @@
 {
-  description = "Grotto — statically exported Next.js blog (dev shell + reproducible static build)";
+  description = "Sathira's Grotto — statically exported Next.js blog (dev shell + reproducible static build)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -52,7 +52,7 @@
             inherit src;
             pnpm = pkgs.pnpm_10;
             fetcherVersion = 5;
-            hash = "sha256-Bg6VC8ygDk/yOzQt44jSHLqLOukJyGm+id2t9lhLHKM=";
+            hash = "sha256-FmGQ1IhKSxZUD9IjzmXP3dNPxj0gMwGtnSP3vBcwQ1E=";
           };
 
           # `next/font/google` downloads the font CSS and binaries from Google
@@ -107,7 +107,10 @@
 
             buildPhase = ''
               runHook preBuild
-              pnpm run build
+              # Turbopack's font fetcher ignores NEXT_FONT_GOOGLE_MOCKED_RESPONSES,
+              # so the hermetic build (fonts pre-fetched, no network) has to use
+              # the webpack builder. Local `pnpm build` still uses Turbopack.
+              pnpm exec next build --webpack
               runHook postBuild
             '';
 
@@ -117,14 +120,16 @@
               mkdir -p $out/share/grotto
               cp -r docs/. $out/share/grotto/
 
-              # Tiny static file server so the build can be previewed with
-              # `nix run .`
-              mkdir -p $out/bin
-              cat > $out/bin/serve-grotto <<'EOF'
+              # Static file server for `nix run .`; `nix run . -- --creator`
+              # additionally enables the local article editor, which writes
+              # into the checkout the command is run from.
+              mkdir -p $out/bin $out/lib
+              cp ${./server.mjs} $out/lib/server.mjs
+              cat > $out/bin/serve-grotto <<EOF
               #!/usr/bin/env bash
               set -euo pipefail
-              cd "$(dirname "$0")/../share/grotto"
-              exec ${pkgs.python3}/bin/python3 -m http.server "''${PORT:-4000}" --bind "''${HOST:-127.0.0.1}"
+              export GROTTO_SITE_DIR="$out/share/grotto"
+              exec ${pkgs.nodejs_24}/bin/node "$out/lib/server.mjs" "\$@"
               EOF
               chmod +x $out/bin/serve-grotto
 
@@ -134,7 +139,7 @@
             passthru = { inherit pnpmDeps; };
 
             meta = {
-              description = "Grotto — statically exported Next.js blog";
+              description = "Sathira's Grotto — statically exported Next.js blog";
               homepage = "https://github.com/sathirak/grotto";
               license = lib.licenses.mit;
               platforms = supportedSystems;
@@ -226,12 +231,13 @@
               # package.json pins `packageManager: pnpm@10.11.0`. Use the pnpm
               # from nixpkgs instead of letting pnpm download its own copy.
               npm_config_manage_package_manager_versions = "false";
-              NODE_ENV = "development";
+              # No NODE_ENV here: Next.js sets it for `next dev`/`next build`
+              # itself, and Next 16 refuses to build with NODE_ENV=development.
               PORT = "4000";
             };
 
             shellHook = ''
-              echo "Grotto dev shell"
+              echo "Sathira's Grotto dev shell"
               echo "  node    $(node --version)"
               echo "  pnpm    $(pnpm --version)"
               echo ""
@@ -266,7 +272,7 @@
           default = {
             type = "app";
             program = "${self.packages.${pkgs.stdenv.hostPlatform.system}.grotto}/bin/serve-grotto";
-            meta.description = "Serve the statically built Grotto site";
+            meta.description = "Serve the statically built Sathira's Grotto site";
           };
         }
       );

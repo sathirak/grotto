@@ -1,7 +1,5 @@
 import type { NextConfig } from "next";
 import createMDX from "@next/mdx";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
 
 const nextConfig: NextConfig = {
 	pageExtensions: ["md", "mdx", "ts", "tsx"],
@@ -15,8 +13,10 @@ const nextConfig: NextConfig = {
 
 const withMDX = createMDX({
 	options: {
-		remarkPlugins: [remarkMath],
-		rehypePlugins: [rehypeKatex],
+		// Turbopack can't receive JavaScript functions from the config, so
+		// plugins are referenced by name (they still resolve from node_modules).
+		remarkPlugins: ["remark-math"],
+		rehypePlugins: ["rehype-katex"],
 	},
 });
 

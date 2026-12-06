@@ -1,61 +1,44 @@
 import { ImageResponse } from "next/og";
-import { getAllBlogPosts, getPublishedSlugs } from "@/modules/shared/utils/blog";
+import {
+	getAllBlogPosts,
+	getPublishedSlugs,
+} from "@/modules/shared/utils/blog";
 
 export const runtime = "nodejs";
 export const contentType = "image/png";
 export const dynamic = "force-static";
 
-// Generate static params for all blog posts
+// Generate one OG image per blog post
 export async function generateStaticParams() {
 	const slugs = await getPublishedSlugs();
-	return slugs.flatMap((slug) => [
-		{ slug, __metadata_id__: "og-image" }
-	]);
+	return slugs.map((slug) => ({ slug }));
 }
 
-// Generate OG images for each blog post
-export async function generateImageMetadata({ params }: { params: { slug: string } }) {
+export default async function Image({
+	params,
+}: { params: Promise<{ slug: string }> }) {
+	const { slug } = await params;
 	const posts = await getAllBlogPosts();
-	const post = posts.find((p) => p.slug === params.slug);
-
-	if (!post) {
-		return [];
-	}
-
-	return [
-		{
-			id: "og-image",
-			size: { width: 1200, height: 630 },
-			type: "image/png",
-		},
-	];
-}
-
-export default async function Image({ params }: { params: { slug: string } }) {
-	const posts = await getAllBlogPosts();
-	const post = posts.find((p) => p.slug === params.slug);
+	const post = posts.find((p) => p.slug === slug);
 
 	if (!post) {
 		return new ImageResponse(
-			(
-				<div
-					style={{
-						fontSize: 64,
-						background:
-							"linear-gradient(to right, #14b8a6, #f97316, #eab308)",
-						width: "100%",
-						height: "100%",
-						display: "flex",
-						alignItems: "center",
-						justifyContent: "center",
-						color: "white",
-						fontWeight: "bold",
-						fontFamily: "system-ui",
-					}}
-				>
-					Post Not Found
-				</div>
-			),
+			<div
+				style={{
+					fontSize: 64,
+					background: "linear-gradient(to right, #14b8a6, #f97316, #eab308)",
+					width: "100%",
+					height: "100%",
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "center",
+					color: "white",
+					fontWeight: "bold",
+					fontFamily: "system-ui",
+				}}
+			>
+				Post Not Found
+			</div>,
 			{
 				width: 1200,
 				height: 630,
@@ -70,28 +53,26 @@ export default async function Image({ params }: { params: { slug: string } }) {
 	});
 
 	return new ImageResponse(
-		(
-			<div
-				style={{
-					background:
-						"linear-gradient(135deg, #14b8a6 0%, #f97316 50%, #eab308 100%)",
-					width: "100%",
-					height: "100%",
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "center",
-					color: "white",
-					fontFamily: "system-ui",
-					padding: "60px",
-					textAlign: "center",
-					fontSize: 48,
-					fontWeight: "bold",
-					lineHeight: 1.4,
-				}}
-			>
-				{post.title} • {formattedDate} • {post.readingTimeMinutes} min read
-			</div>
-		),
+		<div
+			style={{
+				background:
+					"linear-gradient(135deg, #14b8a6 0%, #f97316 50%, #eab308 100%)",
+				width: "100%",
+				height: "100%",
+				display: "flex",
+				alignItems: "center",
+				justifyContent: "center",
+				color: "white",
+				fontFamily: "system-ui",
+				padding: "60px",
+				textAlign: "center",
+				fontSize: 48,
+				fontWeight: "bold",
+				lineHeight: 1.4,
+			}}
+		>
+			{post.title} • {formattedDate} • {post.readingTimeMinutes} min read
+		</div>,
 		{
 			width: 1200,
 			height: 630,

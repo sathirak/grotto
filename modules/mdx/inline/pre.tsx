@@ -1,7 +1,5 @@
 import type { HTMLAttributes } from "react";
 
 export const Pre = (props: HTMLAttributes<HTMLPreElement>) => (
-    <pre className="relative my-4 inline">
-        {props.children}
-    </pre>
+	<pre className="my-6 block overflow-x-auto" {...props} />
 );

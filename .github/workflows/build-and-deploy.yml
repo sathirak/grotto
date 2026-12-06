@@ -36,6 +36,11 @@ jobs:
       - name: Build project
         run: pnpm run build
 
+      # The creator UI/API is for local use only (`nix run . -- --creator`).
+      # Never publish it to GitHub Pages.
+      - name: Strip creator UI from the static export
+        run: rm -rf docs/creator
+
       - name: Create or update production branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

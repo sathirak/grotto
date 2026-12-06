@@ -1,25 +1,27 @@
+const linkClass = "text-ink-muted transition-colors hover:text-ink";
+
 export const Footer = () => {
 	return (
-		<footer className="border-t mt-16 flex justify-between items-center p-4 w-full bg-white bg-clip-padding backdrop-filter backdrop-blur-sm bg-opacity-40 backdrop-saturate-100 backdrop-contrast-100">
-			<div className="w-full max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-sm text-zinc-600">
-				<div className="flex items-center gap-3">
+		<footer className="mt-16 w-full border-t border-hairline bg-parchment">
+			<div className="mx-auto flex w-full max-w-wide flex-col gap-4 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+				<div className="flex items-center gap-3 text-fine-print text-ink-muted">
 					<span>© 2026 Sathira</span>
-					<span className="text-zinc-400">•</span>
+					<span aria-hidden="true">•</span>
 					<a
 						href="https://github.com/sathirak/grotto/releases/tag/v1.0.0"
 						target="_blank"
 						rel="noopener noreferrer"
-						className="text-zinc-500 hover:text-zinc-800 transition-colors font-mono text-xs"
+						className="font-mono hover:text-ink transition-colors"
 					>
 						v1.0.0
 					</a>
 				</div>
-				<div className="flex gap-4">
+				<div className="flex gap-6 text-fine-print">
 					<a
 						href="https://github.com/sathirak"
 						target="_blank"
 						rel="noopener noreferrer"
-						className="hover:text-zinc-800 transition-colors"
+						className={linkClass}
 					>
 						GitHub
 					</a>
@@ -27,14 +29,11 @@ export const Footer = () => {
 						href="https://linkedin.com/in/sathirak"
 						target="_blank"
 						rel="noopener noreferrer"
-						className="hover:text-zinc-800 transition-colors"
+						className={linkClass}
 					>
 						LinkedIn
 					</a>
-					<a
-						href="/feed.xml"
-						className="hover:text-zinc-800 transition-colors"
-					>
+					<a href="/feed.xml" className={linkClass}>
 						RSS
 					</a>
 				</div>

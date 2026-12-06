@@ -1,3 +1,5 @@
+import { ChevronRight } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { getAllBlogPosts } from "@/modules/shared/utils/blog";
 
@@ -10,56 +12,53 @@ export default async function DevlogPage() {
 	const posts = await getAllBlogPosts();
 
 	return (
-		<main className="flex flex-col items-center px-4 sm:px-0">
-			<div className="w-full lg:w-3/4">
-				<h1 className="text-2xl sm:text-3xl mt-8 sm:mt-16 font-medium">
-					All Stories
-				</h1>
+		<main className="flex flex-col items-center px-4 sm:px-6">
+			<div className="w-full max-w-content py-16 sm:py-24">
+				<h1 className="text-display-lg text-ink">All Stories</h1>
+				<p className="mt-2 text-body text-ink-muted">
+					Every post and devlog, in reading order.
+				</p>
 
-				{/* Blog Posts List */}
 				{posts.length === 0 ? (
-					<div className="text-center py-12 text-zinc-600">
-						<p>No blog posts yet. Check back soon!</p>
+					<div className="py-12 text-center text-body text-ink-muted">
+						No blog posts yet. Check back soon!
 					</div>
 				) : (
-					<div className="space-y-6 my-8 sm:my-12">
+					<div className="mt-10 border-t border-hairline">
 						{posts.map((post) => (
 							<Link
 								key={post.slug}
 								href={`/devlog/${post.slug}`}
-								className="block group"
+								className="group flex items-center gap-6 border-b border-hairline py-6"
 							>
-								<article className="rounded-lg border border-zinc-200 bg-white p-6 transition-all duration-200 hover:border-zinc-300 hover:shadow-sm">
-									<div className="flex items-start justify-between gap-4">
-										<div className="flex-1">
-											<h2 className="text-lg font-medium text-zinc-800 group-hover:text-black transition-colors">
-												{post.title}
-											</h2>
-											<time className="text-sm text-zinc-500 mt-2 block">
-												{new Date(post.date).toLocaleDateString("en-US", {
-													year: "numeric",
-													month: "long",
-													day: "numeric",
-												})}
-											</time>
-										</div>
-										<div className="text-zinc-400 group-hover:text-zinc-600 transition-colors flex-shrink-0">
-											<svg
-												className="w-5 h-5"
-												fill="none"
-												stroke="currentColor"
-												viewBox="0 0 24 24"
-											>
-												<path
-													strokeLinecap="round"
-													strokeLinejoin="round"
-													strokeWidth={2}
-													d="M9 5l7 7-7 7"
-												/>
-											</svg>
-										</div>
-									</div>
-								</article>
+								<div className="relative hidden aspect-video w-44 shrink-0 overflow-hidden rounded-utility bg-parchment sm:block">
+									<Image
+										src={`/content/${post.slug}/assets/main.jpg`}
+										alt=""
+										fill
+										sizes="176px"
+										className="object-cover"
+									/>
+								</div>
+								<div className="min-w-0 flex-1">
+									<h2 className="text-tagline text-ink transition-colors group-hover:text-brand-primary">
+										{post.title}
+									</h2>
+									{post.description && (
+										<p className="mt-1 line-clamp-2 text-body text-ink-muted">
+											{post.description}
+										</p>
+									)}
+									<p className="mt-2 text-caption text-ink-subtle">
+										{new Date(post.date).toLocaleDateString("en-US", {
+											year: "numeric",
+											month: "long",
+											day: "numeric",
+										})}{" "}
+										· {post.readingTimeMinutes} min read
+									</p>
+								</div>
+								<ChevronRight className="size-5 shrink-0 text-ink-subtle transition-transform group-hover:translate-x-0.5" />
 							</Link>
 						))}
 					</div>

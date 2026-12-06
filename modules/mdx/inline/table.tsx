@@ -8,10 +8,10 @@ export const Table = ({
 	children,
 	...props
 }: TableHTMLAttributes<HTMLTableElement>) => (
-	<div className="my-6 w-full min-w-0 overflow-hidden max-w-[calc(100vw-3rem)]">
-		<div className="w-full min-w-0 overflow-x-auto overflow-y-hidden max-w-full [overflow-scrolling:touch]">
+	<div className="my-6 w-full min-w-0 max-w-[calc(100vw-3rem)] overflow-hidden">
+		<div className="w-full min-w-0 max-w-full overflow-x-auto overflow-y-hidden [overflow-scrolling:touch]">
 			<table
-				className="border-collapse w-max min-w-full max-w-full table-auto text-[0.88rem]"
+				className="w-max min-w-full max-w-full table-auto border-collapse text-[0.88rem]"
 				{...props}
 			>
 				{children}
@@ -34,14 +34,14 @@ export const TR = (props: TableHTMLAttributes<HTMLTableRowElement>) => (
 
 export const TH = (props: ThHTMLAttributes<HTMLTableHeaderCellElement>) => (
 	<th
-		className="border border-gray-300/[0.96] p-2 px-2.5 text-left align-top break-words whitespace-normal box-border font-semibold"
+		className="box-border whitespace-normal break-words border border-hairline bg-parchment p-2 px-2.5 text-left align-top font-semibold text-ink"
 		{...props}
 	/>
 );
 
 export const TD = (props: TdHTMLAttributes<HTMLTableCellElement>) => (
 	<td
-		className="border border-gray-300/[0.96] p-2 px-2.5 text-left align-top break-words whitespace-normal box-border"
+		className="box-border whitespace-normal break-words border border-hairline p-2 px-2.5 text-left align-top text-ink"
 		{...props}
 	/>
 );

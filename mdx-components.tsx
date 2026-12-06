@@ -21,6 +21,7 @@
  */
 import "katex/dist/katex.min.css";
 import { Code } from "@/modules/mdx/inline/code";
+import { Code as CodeBlock } from "@/modules/mdx/components/Code";
 import { H1, H2, H3, H4, H5, H6 } from "@/modules/mdx/inline/h";
 import { P } from "@/modules/mdx/inline/p";
 import { Pre } from "@/modules/mdx/inline/pre";
@@ -49,8 +50,9 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
 		a: A, // Links styled with brand colors
 		strong: Strong,
 
-		// Custom components (use in MDX as <Abstract>)
+		// Custom components (use in MDX as <Abstract> or <Code ...>)
 		Abstract,
+		Code: CodeBlock,
 
 		// Tables - fully styled with Tailwind
 		table: Table,
@@ -59,6 +61,15 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
 		tr: TR,
 		th: TH,
 		td: TD,
+
+		// Capitalized aliases: posts import these names from the table module,
+		// and the browser preview can't resolve those imports.
+		Table,
+		THead,
+		TBody,
+		TR,
+		TH,
+		TD,
 
 		// Allow additional component overrides from props
 		...components,

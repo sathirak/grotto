@@ -1,9 +1,5 @@
 import type { HTMLAttributes } from "react";
 
-export const P = (props: HTMLAttributes<HTMLParagraphElement>) => {
-	return(
-        <p className="my-4">
-            {props.children}
-        </p>
-    );
-};
+export const P = (props: HTMLAttributes<HTMLParagraphElement>) => (
+	<p className="my-5 text-body leading-[1.47] text-ink" {...props} />
+);

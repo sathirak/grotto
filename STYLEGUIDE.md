@@ -1,4 +1,4 @@
-# Grotto Style Guide
+# Sathira's Grotto Style Guide
 
 > **Purpose**: This comprehensive guide documents all architectural decisions, design patterns, and coding standards for this blog website. It serves as the single source of truth for AI assistants and developers maintaining consistency.
 

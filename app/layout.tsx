@@ -1,4 +1,4 @@
-import { redHatMono } from "@/modules/layout/fonts";
+import { redHatMono, redHatText } from "@/modules/layout/fonts";
 import "./globals.css";
 import { Header } from "@/modules/layout/components/Header";
 import { Footer } from "@/modules/layout/components/Footer";
@@ -29,7 +29,6 @@ export default function RootLayout({
 					href="/favicon/favicon-96x96.png"
 					sizes="96x96"
 				/>
-				<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
 				<link rel="shortcut icon" href="/favicon/favicon.ico" />
 				<link
 					rel="apple-touch-icon"
@@ -50,7 +49,7 @@ export default function RootLayout({
 			</head>
 			<GoogleTagManager gtmId="G-EVEP2QMLHF" />
 			<body
-				className={`${redHatMono.className} w-full text-zinc-800 selection:bg-black selection:text-white flex flex-col min-h-screen`}
+				className={`${redHatText.className} flex min-h-screen w-full flex-col`}
 			>
 				<Header />
 				<div className="flex-grow">{children}</div>

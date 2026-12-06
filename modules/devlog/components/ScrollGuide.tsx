@@ -1,6 +1,7 @@
 import type React from "react";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { animate, stagger } from "animejs";
+import { prefersReducedMotion } from "@/modules/shared/utils/motion";
 
 export const ScrollGuide: React.FC = () => {
 	const guideRef = useRef<HTMLDivElement>(null);
@@ -76,7 +77,7 @@ export const ScrollGuide: React.FC = () => {
 
 	// Animate color and scale transitions with animejs
 	useEffect(() => {
-		if (!guideRef.current) return;
+		if (!guideRef.current || prefersReducedMotion()) return;
 		const bars = guideRef.current.querySelectorAll(".scroll-guide-bar");
 		bars.forEach((bar, idx) => {
 			let targetColor = "#e5e7eb"; // gray-300

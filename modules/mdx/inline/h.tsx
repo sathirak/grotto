@@ -1,5 +1,4 @@
 import type { HTMLAttributes } from "react";
-import { redHatMono } from "@/modules/layout/fonts";
 
 const slugify = (text?: string): string => {
 	if (!text) return "";
@@ -9,17 +8,14 @@ const slugify = (text?: string): string => {
 		.replace(/(^-|-$)/g, "");
 };
 
+const headingBase =
+	"font-semibold tracking-[-0.02em] text-ink mt-10 mb-4 transition-colors hover:text-ink-muted";
+
 export const H1 = (props: HTMLAttributes<HTMLHeadingElement>) => {
 	const id = slugify(props.children?.toString());
 	return (
-		<h1
-			className={`text-4xl font-medium mt-8 mb-4 hover:text-zinc-600 transition-colors ${redHatMono.className}`}
-			{...props}
-			id={id}
-		>
-			<a href={`#${id}`}>
-				{props.children}
-			</a>
+		<h1 className={`text-display-lg ${headingBase}`} {...props} id={id}>
+			<a href={`#${id}`}>{props.children}</a>
 		</h1>
 	);
 };
@@ -27,14 +23,8 @@ export const H1 = (props: HTMLAttributes<HTMLHeadingElement>) => {
 export const H2 = (props: HTMLAttributes<HTMLHeadingElement>) => {
 	const id = slugify(props.children?.toString());
 	return (
-		<h2
-			className={`text-3xl font-medium mt-8 mb-4 hover:text-zinc-600 transition-colors ${redHatMono.className}`}
-			{...props}
-			id={id}
-		>
-			<a href={`#${id}`}>
-				{props.children}
-			</a>
+		<h2 className={`text-display-md ${headingBase}`} {...props} id={id}>
+			<a href={`#${id}`}>{props.children}</a>
 		</h2>
 	);
 };
@@ -42,14 +32,8 @@ export const H2 = (props: HTMLAttributes<HTMLHeadingElement>) => {
 export const H3 = (props: HTMLAttributes<HTMLHeadingElement>) => {
 	const id = slugify(props.children?.toString());
 	return (
-		<h3
-			className={`text-2xl font-medium mt-6 mb-3 hover:text-zinc-600 transition-colors ${redHatMono.className}`}
-			{...props}
-			id={id}
-		>
-			<a href={`#${id}`}>
-				{props.children}
-			</a>
+		<h3 className={`text-tagline ${headingBase}`} {...props} id={id}>
+			<a href={`#${id}`}>{props.children}</a>
 		</h3>
 	);
 };
@@ -57,14 +41,8 @@ export const H3 = (props: HTMLAttributes<HTMLHeadingElement>) => {
 export const H4 = (props: HTMLAttributes<HTMLHeadingElement>) => {
 	const id = slugify(props.children?.toString());
 	return (
-		<h4
-			className={`text-xl font-medium mt-6 mb-3 hover:text-zinc-600 transition-colors ${redHatMono.className}`}
-			{...props}
-			id={id}
-		>
-			<a href={`#${id}`}>
-				{props.children}
-			</a>
+		<h4 className={`text-body-strong ${headingBase}`} {...props} id={id}>
+			<a href={`#${id}`}>{props.children}</a>
 		</h4>
 	);
 };
@@ -72,14 +50,8 @@ export const H4 = (props: HTMLAttributes<HTMLHeadingElement>) => {
 export const H5 = (props: HTMLAttributes<HTMLHeadingElement>) => {
 	const id = slugify(props.children?.toString());
 	return (
-		<h5
-			className={`text-lg font-medium mt-4 mb-2 hover:text-zinc-600 transition-colors ${redHatMono.className}`}
-			{...props}
-			id={id}
-		>
-			<a href={`#${id}`}>
-				{props.children}
-			</a>
+		<h5 className={`text-caption-strong ${headingBase}`} {...props} id={id}>
+			<a href={`#${id}`}>{props.children}</a>
 		</h5>
 	);
 };
@@ -87,14 +59,8 @@ export const H5 = (props: HTMLAttributes<HTMLHeadingElement>) => {
 export const H6 = (props: HTMLAttributes<HTMLHeadingElement>) => {
 	const id = slugify(props.children?.toString());
 	return (
-		<h6
-			className={`text-base font-medium mt-4 mb-2 hover:text-zinc-600 transition-colors ${redHatMono.className}`}
-			{...props}
-			id={id}
-		>
-			<a href={`#${id}`}>
-				{props.children}
-			</a>
+		<h6 className={`text-caption-strong ${headingBase}`} {...props} id={id}>
+			<a href={`#${id}`}>{props.children}</a>
 		</h6>
 	);
 };
